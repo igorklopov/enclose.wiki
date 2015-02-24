@@ -13,17 +13,17 @@ EncloseJS distinguish:
 
 * Files with javascript code. They are compiled to machine code when included
 into package. EncloseJS implicitly includes such a file when `require('script')`
-is encountered in your code. `'script`' must be a literal (not an expression)
+is encountered in your code. `'script'` must be a literal (not an expression)
 to make 'script' included. 'script' can be a node package name. So, that package
 [main file](https://docs.npmjs.com/files/package.json#main) will be included
 with it's further dependencies.
 
 * Files with raw content. They are included as is. EncloseJS implicitly
 includes such a file when `path.join(__dirname, 'asset')` is encountered in
-your code. `'asset`' must be a literal (not an expression) to make
-'asset' included. So, you are encouraged to use the expression
-`fs.readFileSync(path.join(__dirname, 'asset'))` to properly run the code
-in node environment, and to read the file from inside the compiled package.
+your code. `'asset'` must be a literal (not an expression) to make
+'asset' included. So, you are encouraged to use the multi-purpose expression
+`fs.readFileSync(path.join(__dirname, 'asset'))` to properly run in node
+environment, to store the file into the package, and to read it from there.
 
 * Directory listing. Included if you need to call `fs.readdirSync` from inside
 the package (for example to enumerate plugins, that are already included as
@@ -31,3 +31,34 @@ javascript files). There is no way to include directory listing implicitly.
 See explicit packaging.
 
 ### Explicit packaging
+
+Explicit packaging means that you specify the files to include and their roles
+manually. You can use command line options `--scripts`, `--assets` or `--dirs`
+to setup the files. But it's better to use a config file:
+[example30](https://github.com/igorklopov/enclose/blob/master/examples/30-config/config.js),
+[example31](https://github.com/igorklopov/enclose/blob/master/examples/31-scripts/config.js),
+[example40](https://github.com/igorklopov/enclose/blob/master/examples/40-eslint/config.js).
+
+```
+module.exports = {
+  scripts: "./views/*.js",
+  assets: "./templates/*.*",
+  dirs: [ "./views",
+          "./templates" ]
+};
+```
+
+To include files with javascript code, `scripts` property of config is used.
+To include files with raw content, `assets` is used. To store directory
+listings, `dirs` is used. `./views/*.js` is a glob - a mask to describe
+several files. Please refer to [node-glob](https://github.com/isaacs/node-glob#usage)
+and [globby](https://github.com/sindresorhus/globby#usage) docs.
+
+If `scripts` is a function, it is called, and the result is taken. So with
+`assets` and `dirs`.
+
+### List of included files
+
+Use `--loglevel info` command line option to see what files were included.
+
+### Accessing files stored in package and on disk
