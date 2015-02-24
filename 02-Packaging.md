@@ -32,9 +32,9 @@ See explicit packaging.
 
 ### Explicit packaging
 
-Explicit packaging means that you specify the files to include and their roles
-manually. You can use command line options `--scripts`, `--assets` or `--dirs`
-to setup the files. But it's better to use a config file:
+Explicit packaging means that you specify the files to include manually. You
+can use command line options `--scripts`, `--assets` or `--dirs` to setup the
+files. But it's better to use a config file:
 [example30](https://github.com/igorklopov/enclose/blob/master/examples/30-config/config.js),
 [example31](https://github.com/igorklopov/enclose/blob/master/examples/31-scripts/config.js),
 [example40](https://github.com/igorklopov/enclose/blob/master/examples/40-eslint/config.js).
@@ -62,3 +62,11 @@ If `scripts` is a function, it is called, and the result is taken. So with
 Use `--loglevel info` command line option to see what files were included.
 
 ### Accessing files stored in package and on disk
+
+In order to access packaged files you should use `__dirname` as a base of
+your path calculations. For example `path.join(__dirname, './usage.txt')`
+or `path.join(__dirname, 'lib', 'plugins', name)`. You should NOT use
+`__dirname` to access files of real on-disk file system. In that case
+use `process.cwd()` and `process.argv[1]`. If you feel you need to access
+something via `__dirname` - probably you should package it as an asset.
+So, accessing it with `__dirname` becomes legal.
